@@ -2,7 +2,7 @@ package com.trustscore.service;
 
 import com.trustscore.dto.ScoreResponseDTO;
 import com.trustscore.dto.UserDataDTO;
-import com.trustscore.scorer.TrustScoreCalculator;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -10,12 +10,12 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ScoringService {
     
-    private final TrustScoreCalculator scoreCalculator;
+    private final MLServiceClient mlServiceClient;
     
     public ScoreResponseDTO calculateScore(String userEmail, UserDataDTO userData) {
-        // Anonymous calculation only
-        ScoreResponseDTO scoreResponse = scoreCalculator.calculate(userData);
-        scoreResponse.setScoreId(0L);
+        // Delegate to Python ML Service
+        ScoreResponseDTO scoreResponse = mlServiceClient.getScoreFromML(userData);
+        scoreResponse.setScoreId(0L); // No database persistence for now
         scoreResponse.setCalculatedAt(java.time.LocalDateTime.now());
         return scoreResponse;
     }
